@@ -33,8 +33,9 @@ h1,h2,h3,p,ul,ol,figure,fieldset{margin:0;padding:0}
 ul,ol{list-style:none}
 fieldset{border:0}
 h1,h2,h3,.tone{letter-spacing:-.028em;text-wrap:balance}
-h1,h1+.tone{font-size:clamp(31px,4.3vw,54px);line-height:1.16}
+h1{font-size:clamp(42px,7.2vw,92px);line-height:1.1}
 h2,h2+.tone{font-size:clamp(26px,2.9vw,38px);line-height:1.24}
+.hero h2,.hero h2+.tone{font-size:clamp(29px,3.9vw,50px);line-height:1.16}
 h1,h2{font-weight:750}
 h3{font-size:22px;line-height:1.35;font-weight:750}
 .tone{font-weight:500;color:var(--soft)}
@@ -64,7 +65,41 @@ main{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--gap);max-width:1
 .duo{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:var(--gap)}
 .duo h2,.duo .tone{font-size:clamp(25px,2.4vw,31px)}
 
-/* 첫 화면: 세 경우 중 하나. 어두운 선택 표시가 고른 칸으로 움직임 */
+/* 인트로: AI 도구를 교실까지 미는 복도. 투명한 range가 복도 전체를 덮어 끌기, 누르기, 방향키를 받음 */
+.intro{display:flex;flex-direction:column;justify-content:space-between;gap:clamp(20px,3vh,34px);min-height:min(calc(100svh - 96px),800px);background:var(--accent);color:#fff}
+.intro h1 span{display:inline-block}
+.intro .lead{margin-top:12px;color:#E2E2E2}
+.hall{position:relative;flex:1 1 auto;min-height:210px;max-height:440px}
+.hall svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.hall input{--tw:88px;position:absolute;z-index:1;left:10px;top:0;width:calc(100% - 20px);height:100%;margin:0;opacity:0;cursor:grab;touch-action:pan-y;appearance:none;background:none}
+.hall input:active{cursor:grabbing}
+.hall input::-webkit-slider-runnable-track{height:100%}
+.hall input::-webkit-slider-thumb{appearance:none;width:var(--tw);height:100%}
+.hall input::-moz-range-thumb{width:var(--tw);height:100%;border:0;border-radius:0}
+.cell{fill:#3D3D3D;transition:fill var(--move)}
+.cell.on{fill:#fff}
+.door,.tool{transition:transform var(--move)}
+.hall.drag .door,.hall.drag .tool{transition:none}
+.room{color:#A6A6A6;transition:color var(--move)}
+.room .board-bg{fill:#4F4F4F;transition:fill var(--move)}
+.room.on{color:var(--accent)}
+.room.on .board-bg{fill:var(--accent)}
+.name{fill:#D2D2D2;font-weight:500;transition:fill var(--move)}
+.name.on{fill:#fff;font-weight:800}
+.hall input:focus-visible~svg .ring{stroke:#8C8C8C}
+.nudge{animation:nudge 1800ms ease-out 900ms 3}
+.hall.used .nudge{animation:none}
+.hint{transition:opacity var(--move)}
+.hall.used .hint{opacity:0}
+@keyframes nudge{0%,30%,100%{transform:none}15%{transform:translateX(12px)}}
+.now{display:flex;align-items:end;justify-content:space-between;gap:20px 32px}
+.now .ask{font-size:clamp(23px,2.7vw,36px);line-height:1.28;font-weight:750;letter-spacing:-.028em;text-wrap:balance}
+.now .ask+p{margin-top:4px;color:#E2E2E2}
+.intro .open{flex:none;margin:0;background:transparent;color:#fff;box-shadow:inset 0 0 0 2px #fff}
+.intro .open:hover{background:#444}
+.intro.done .open,.intro.done .open:hover{background:#fff;color:var(--accent)}
+
+/* 절차 찾기: 세 경우 중 하나. 어두운 선택 표시가 고른 칸으로 움직임 */
 .hero{padding-top:clamp(26px,3.4vw,46px)}
 .pick{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:clamp(20px,2.4vw,32px);background:#fff;border-radius:var(--r);box-shadow:var(--card)}
 .ind{position:absolute;left:0;top:0;border-radius:var(--r);background:var(--accent);transition:transform var(--move),width var(--move),height var(--move)}
@@ -184,6 +219,10 @@ details .gaps{margin-top:24px;border-top-width:1px}
   :root{--gap:10px;--pad:20px}
   .brand span{display:none}
   .top nav a{padding:0 10px;font-size:17px}
+  h1{font-size:clamp(34px,11.6vw,64px)}
+  .intro h1 span{display:block}
+  .now{flex-direction:column;align-items:stretch}
+  .now>div{min-height:100px}
   .pick{grid-template-columns:minmax(0,1fr)}
   .pick label{gap:8px;padding:14px 16px 16px}
   .pick .out{padding-left:36px;font-size:29px}
@@ -201,7 +240,8 @@ details .gaps{margin-top:24px;border-top-width:1px}
   *,::before,::after{transition:none!important;animation:none!important}
 }
 @media print{
-  .top nav,.act,.check button,summary,.skip{display:none}
+  .top nav,.act,.check button,summary,.skip,.hall,.now{display:none}
+  .intro{min-height:0}
   .top{position:static}
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   tr,li{break-inside:avoid}
@@ -218,8 +258,23 @@ details .gaps{margin-top:24px;border-top-width:1px}
 
 <main id="top">
 
+<section class="tile intro dark" id="intro">
+  <div>
+    <h1>이 AI 도구, <span id="ans">써도 될까요?</span></h1>
+    <p class="lead">서울특별시교육청 AI·에듀테크 가이드라인을 교직원용으로 정리했습니다.</p>
+  </div>
+  <div class="hall" id="hall">
+    <input type="range" id="push" min="0" max="60" step="1" value="0" autocomplete="off" aria-label="AI 도구를 교실까지 옮기기">
+    <svg aria-hidden="true"></svg>
+  </div>
+  <div class="now">
+    <div id="now"><p class="ask">AI 도구를 교실까지 밀어 보세요.</p><p>문마다 확인할 질문이 나옵니다.</p></div>
+    <a class="open" href="#route">내 도구 절차 찾기<i class="go" aria-hidden="true"></i></a>
+  </div>
+</section>
+
 <section class="tile hero" id="route">
-  <h1>이 AI 도구, 써도 될까요?</h1>
+  <h2>내 도구는 어디에 해당하나요?</h2>
   <p class="tone">해당하는 칸을 고르면 절차가 나옵니다. <a class="p" data-p="28">28쪽</a></p>
   <form id="q"><fieldset class="pick"><legend class="sr">도구가 해당하는 경우</legend><span class="ind" aria-hidden="true"></span>
     <label><input type="radio" name="k" value="a" checked><span class="cond">학생의 이름, 연락처, 계정 정보 등 개인정보를 다룬다</span><span class="out">심의와 동의</span></label>
@@ -478,9 +533,65 @@ const age=()=>{
    `<text y="${top+fs+14}" font-size="${fs}" font-weight="800" fill="#fff">${two('만 14세','미만',small?12:20)}</text>`+
    `<text y="${bot-fs*1.25-16}" text-anchor="end" font-size="${fs}" font-weight="800" fill="var(--accent)">${two('만 14세','이상',w-(small?12:20))}</text>`;
 };
-render();age();
+/* 인트로 복도: 값 0~60, 10마다 문 하나. [문, 질문, 조건, 쪽수, 필수 여부] 빨간 문은 해당하면 필수 */
+const gates=[
+ ['진단','수업 목표에 맞나요?','사전 단계, 권장',27],
+ ['후보','교원의 의견을 모았나요?','1단계',28],
+ ['기준','개인정보 필수 기준 5가지를 갖췄나요?','2단계, 개인정보를 다루면 필수',28,1],
+ ['심의','학교운영위원회 심의를 거쳤나요?','3단계, 심의 대상이면 필수',29,1],
+ ['동의','보호자나 학생 본인의 동의를 받았나요?','4단계, 개인정보를 다루면 필수',29,1]
+];
+const ends=[['AI 도구를 교실까지 밀어 보세요.','문마다 확인할 질문이 나옵니다.'],['도구마다 거칠 문이 다릅니다.','내 도구에 해당하는 절차를 찾아보세요.']];
+const hall=$('#hall'),push=$('#push');
+let geo,stop=0;
+const layHall=()=>{
+  const svg=hall.querySelector('svg'),w=hall.clientWidth||600,h=hall.clientHeight||240,small=w<560;
+  const floor=h-(small?36:42),tw=small?46:Math.round(Math.min(140,w*.12,floor*.5)),dw=small?8:12,s=(w-20-tw)/6,x=[0,1,2,3,4,5,6].map(i=>10+tw/2+s*i),edge=[0,...x.slice(1,6),w];
+  const bx=x[5]+dw/2+(small?8:18),bw=w-bx-(small?8:18),bh=Math.min(small?42:84,(floor-tw-10)*.72);
+  push.style.setProperty('--tw',tw+'px');
+  svg.innerHTML=`<clipPath id="hallClip"><rect width="${w}" height="${floor}" rx="14"/></clipPath><g clip-path="url(#hallClip)">`+
+    edge.slice(0,6).map((e,i)=>`<rect class="cell" x="${e-.5}" width="${edge[i+1]-e+1}" height="${floor}"/>`).join('')+
+    `<g class="room"><rect class="board-bg" x="${bx}" y="${small?10:18}" width="${bw}" height="${bh}" rx="6" stroke="currentColor" stroke-width="3"/><text x="${bx+bw/2}" y="${(small?10:18)+bh/2+(small?6:10)}" text-anchor="middle" font-size="${small?16:28}" font-weight="800" fill="#fff">교실</text></g>`+
+    gates.map((g,i)=>`<rect class="door" x="${x[i+1]-dw/2}" y="-3" width="${dw}" height="${floor+6}" fill="${g[4]?'var(--red)':'#8C8C8C'}" stroke="#fff" stroke-width="${g[4]?2:0}"/>`).join('')+`</g>`+
+    gates.map((g,i)=>`<text class="name" x="${x[i+1]}" y="${h-8}" text-anchor="middle" font-size="${small?16:20}">${g[0]}</text>`).join('')+
+    (small?'':`<path class="hint" d="M${10+tw+26} ${floor-10-tw/2-8}l8 8l-8 8m12 -16l8 8l-8 8" fill="none" stroke="var(--soft)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>`)+
+    `<g class="tool"><g class="nudge"><rect class="ring" x="5" y="${floor-15-tw}" width="${tw+10}" height="${tw+10}" rx="18" fill="none" stroke="none" stroke-width="4"/><rect x="10" y="${floor-10-tw}" width="${tw}" height="${tw}" rx="14" fill="var(--accent)"/><text x="${10+tw/2}" y="${floor-10-tw/2+tw*.15}" text-anchor="middle" font-size="${tw*.43}" font-weight="800" fill="#fff">AI</text></g></g>`;
+  const all=c=>[...svg.querySelectorAll(c)];
+  geo={s,lift:floor-12,reach:(tw/2+dw/2)/s,tool:all('.tool')[0],room:all('.room')[0],doors:all('.door'),cells:all('.cell'),names:all('.name')};
+  moveHall();
+};
+const moveHall=()=>{
+  const v=push.value/10,{s,lift,reach,tool,room,doors,cells,names}=geo;
+  const open=doors.map((_,i)=>Math.min(1,Math.max(0,(v-(i+1-reach-.25))/.25))),passed=open.filter(o=>o>.5).length,now=v>5.6?6:passed;
+  tool.style.transform=`translateX(${s*v}px)`;
+  doors.forEach((d,i)=>d.style.transform=`translateY(${-lift*open[i]}px)`);
+  cells.forEach((c,i)=>c.classList.toggle('on',i<=passed));
+  room.classList.toggle('on',passed===5);
+  names.forEach((n,i)=>n.classList.toggle('on',i<passed));
+  const g=gates[now-1],[ask,sub]=g?[g[1],`${g[2]} ${pg(g[3])}`]:ends[now?1:0];
+  push.setAttribute('aria-valuetext',g?`${g[0]}: ${g[1]} ${g[2]}`:now?`교실 도착. ${ask}`:'출발 전');
+  if(now===stop)return;
+  stop=now;
+  $('#now').innerHTML=`<p class="ask">${ask}</p><p>${sub}</p>`;
+  $('#ans').textContent=now===6?'확인하고 쓰세요.':'써도 될까요?';
+  $('#intro').classList.toggle('done',now===6);
+  link();enter($('#now'),8);
+};
+const pushTo=v=>{hall.classList.add('used');hall.classList.remove('drag');push.value=v;moveHall()};
+push.addEventListener('input',()=>{hall.classList.add('used');moveHall()});
+push.addEventListener('pointermove',e=>{if(e.buttons)hall.classList.add('drag')});
+['pointerup','pointercancel','blur'].forEach(t=>push.addEventListener(t,()=>hall.classList.remove('drag')));
+push.addEventListener('change',()=>pushTo(Math.round(push.value/10)*10));
+push.addEventListener('keydown',e=>{
+  const d={ArrowRight:1,ArrowUp:1,ArrowLeft:-1,ArrowDown:-1}[e.key];
+  if(d){e.preventDefault();pushTo((Math.round(push.value/10)+d)*10)}
+});
+
+render();age();layHall();
 const ro=new ResizeObserver(()=>{draw();age();slide(false)});
 [$('#map'),$('#ageMap'),$('#q')].forEach(e=>ro.observe(e));
+const hallRo=new ResizeObserver(layHall);
+hallRo.observe(hall);
 }
 </script>
 </body>
